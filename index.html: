@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUILA | Pizzeria & Bar</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- RESET & VARIABLEN --- */
+        :root {
+            --bg: #0a0a0a;
+            --text: #f0ebe1;
+            --accent: #d44a35; /* Neapel Rot/Terrakotta */
+            --font-display: 'Anton', sans-serif; /* Massives, modernes Display */
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+            /* Noise Textur Overlay */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            mix-blend-mode: difference;
+        }
+        .nav-logo { font-family: var(--font-display); font-size: 1.5rem; color: white; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- HERO SECTION MIT VIDEO & 3D TEXT --- */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Das Video (oder Bild) */
+        .hero-media {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.6;
+            filter: grayscale(30%) contrast(120%);
+            /* Parallax Scroll Effekt */
+            transform: scale(1.1);
+        }
+
+        /* Der riesige 3D-Text */
+        .hero-title {
+            font-size: clamp(6rem, 20vw, 25rem); /* Riesig! */
+            color: transparent;
+            -webkit-text-stroke: 2px var(--text); /* Nur der Rand */
+            line-height: 0.8;
+            text-align: center;
+            z-index: 1;
+            /* Maus-Interaktion via JS */
+            transition: transform 0.1s ease-out;
+        }
+
+        .hero-subtitle {
+            position: absolute;
+            bottom: 10%;
+            left: 5%;
+            font-size: 1.2rem;
+            max-width: 400px;
+            background: rgba(0,0,0,0.5);
+            padding: 1.5rem;
+            backdrop-filter: blur(5px);
+            border-left: 3px solid var(--accent);
+        }
+
+        /* --- ÜBER UNS (ABOUT) --- */
+        .about-section {
+            padding: 10rem 5%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .about-text h2 {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+        .about-text p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: #aaa;
+        }
+
+        /* 3D Karte für das Bild */
+        .card-3d {
+            perspective: 1000px;
+        }
+        .card-3d-inner {
+            width: 100%;
+            height: 500px;
+            background: url('https://images.unsplash.com/photo-1574071318508-1cdbab80d002?q=80&w=2069&auto=format&fit=crop') center/cover;
+            border: 1px solid #333;
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            /* Der 3D-Effekt */
+            transform-style: preserve-3d;
+        }
+        .card-3d-inner:hover {
+            transform: rotateY(10deg) rotateX(5deg) scale(1.02);
+            box-shadow: -20px 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* --- MENÜ (HIGHLIGHTS) --- */
+        .menu-section {
+            padding: 8rem 5%;
+            background: #111;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 4rem auto 0;
+        }
+        .menu-card {
+            background: #0a0a0a;
+            padding: 3rem 2rem;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .menu-card:hover::before { transform: scaleX(1); }
+        .menu-card:hover { transform: translateY(-10px); border-color: #444; }
+        
+        .menu-card h3 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .menu-card p { color: #777; font-size: 0.9rem; }
+        .menu-card .price { 
+            display: block; 
+            margin-top: 2rem; 
+            font-family: var(--font-display);
+            font-size: 1.5rem; 
+            color: var(--accent); 
+        }
+
+        /* --- INFO / FOOTER --- */
+        .info-section {
+            padding: 8rem 5%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .info-section h2 { font-size: 3rem; margin-bottom: 2rem; }
+        
+        .hours-list { list-style: none; }
+        .hours-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid #333;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+        }
+        .hours-list li span:last-child { color: var(--accent); }
+
+        .contact-info a {
+            display: block;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-family: var(--font-display);
+            transition: color 0.3s;
+        }
+        .contact-info a:hover { color: var(--accent); }
+
+        /* --- ANIMATIONEN --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .about-section, .info-section { grid-template-columns: 1fr; }
+            .hero-title { -webkit-text-stroke: 1px var(--text); }
+            .nav-links { display: none; }
+            .hero-subtitle { position: relative; bottom: auto; left: auto; margin: 0 5%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="nav-logo">AQUILA</div>
+        <div class="nav-links">
+            <a href="#about">Über Uns</a>
+            <a href="#menu">Speisen</a>
+            <a href="#info">Kontakt</a>
+        </div>
+    </nav>
+
+    <!-- HERO MIT 3D & VIDEO/BILD -->
+    <section class="hero" id="home">
+        <!-- 
+           HIER DEIN VIDEO EINBAUEN: 
+           Ersetze das Bild unten durch dein eigenes Video (z.B. 'dein-video.mp4').
+           Das Video wird automatisch abgespielt und als Hintergrund genutzt.
+        -->
+        <img class="hero-media" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop" alt="Pizza im Ofen">
+        <!-- <video class="hero-media" autoplay loop muted playsinline src="dein-video.mp4"></video> -->
+
+        <h1 class="hero-title" id="heroText">AQUILA</h1>
+
+        <div class="hero-subtitle">
+            <p>Neapolitanische Pizzeria & Bar in Hochheim am Main. Steinofen, Cocktails und echte Handwerkskunst.</p>
+        </div>
+    </section>
+
+    <!-- ÜBER UNS MIT 3D-KARTE -->
+    <section id="about" class="about-section">
+        <div class="about-text">
+            <h2 class="reveal">Handwerk<br>trifft<br>Leidenschaft</h2>
+            <p class="reveal">Gegründet von den gelernten Bäckern Thorsten Klein und Michael Heimerl, ist das Aquila ein Ort für echte Genießer.</p>
+            <p class="reveal">Unser Steinofen sorgt für den perfekten, luftigen Teig. Dazu gibt es wechselnde Kombinationen wie Sardellen & Burrata, frische Antipasti und kreative Cocktails.</p>
+        </div>
+        <div class="card-3d reveal">
+            <div class="card-3d-inner"></div>
+        </div>
+    </section>
+
+    <!-- MENÜ HIGHLIGHTS -->
+    <section id="menu" class="menu-section">
+        <h2 class="reveal" style="font-size: 5rem; text-align: center; -webkit-text-stroke: 1px var(--accent); color: transparent;">SPEISEN</h2>
+        
+        <div class="menu-grid">
+            <div class="menu-card reveal">
+                <h3>Sardellen & Burrata</h3>
+                <p>Unsere neapolitanische Spezialität mit luftigem Teig und feinsten Zutaten.</p>
+                <span class="price">Classic</span>
+            </div>
+            <div class="menu-card reveal">
+                <h3>Salami & Spinat</h3>
+                <p>Die perfekte Kombination aus herzhafter Salami und frischem Spinat.</p>
+                <span class="price">Classic</span>
+            </div>
+            <div class="menu-card reveal">
+                <h3>Tiramisu-Pizza</h3>
+                <p>Die süße Versuchung zum Abschluss. Ein Muss für jeden Dessert-Liebhaber.</p>
+                <span class="price">Sweet</span>
+            </div>
+            <div class="menu-card reveal">
+                <h3>Cocktail Bar</h3>
+                <p>Von Spritz bis zu eigenen Kreationen. Perfekt für den Abend zu zweit.</p>
+                <span class="price">Drinks</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- INFO & KONTAKT -->
+    <section id="info" class="info-section">
+        <div class="reveal">
+            <h2>ÖFFNUNGSZEITEN</h2>
+            <ul class="hours-list">
+                <li><span>Dienstag</span> <span>Geschlossen</span></li>
+                <li><span>Mittwoch</span> <span>17:00 – 21:30</span></li>
+                <li><span>Donnerstag</span> <span>17:00 – 21:30</span></li>
+                <li><span>Freitag</span> <span>17:00 – 22:00</span></li>
+                <li><span>Samstag</span> <span>17:00 – 22:30</span></li>
+                <li><span>Sonntag</span> <span>17:00 – 21:30</span></li>
+                <li><span>Montag</span> <span>17:00 – 21:30</span></li>
+            </ul>
+        </div>
+        <div class="contact-info reveal">
+            <h2>KONTAKT</h2>
+            <a href="tel:061469099916">06146 9099916</a>
+            <a href="mailto:Pizzeriaaquilahochheim@gmail.com" style="font-size: 1rem; color: #aaa;">Pizzeriaaquilahochheim@gmail.com</a>
+            <p style="margin-top: 2rem; color: #aaa; font-size: 1.1rem;">Edelstraße 2<br>65239 Hochheim am Main</p>
+            <p style="margin-top: 2rem; font-size: 0.9rem; border: 1px solid #333; padding: 1rem; display: inline-block;">Take-away möglich. Fragen Sie nach unseren aktuellen Aktionen!</p>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 3rem; border-top: 1px solid #222; color: #555; font-size: 0.8rem;">
+        <p>&copy; 2024 AQUILA Genuss ohne Grenzen. Alle Rechte vorbehalten.</p>
+    </footer>
+
+    <!-- JAVASCRIPT FÜR 3D & SMOOTH SCROLL -->
+    <script>
+        // 1. SCROLL REVEAL (Elemente einblenden)
+        const reveals = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            reveals.forEach(reveal => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveal.classList.add('active');
+                }
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // Initial ausführen
+
+        // 2. PARALLAX & 3D EFFEKT IM HERO (Bewegt sich beim Scrollen)
+        const heroText = document.getElementById('heroText');
+        const heroMedia = document.querySelector('.hero-media');
+        
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY < window.innerHeight) {
+                // Der Text bewegt sich langsam nach oben
+                heroText.style.transform = `translateY(${scrollY * 0.3}px) scale(${1 + scrollY * 0.0005})`;
+                // Das Bild/Video zoomt leicht heraus
+                heroMedia.style.transform = `scale(${1.1 + scrollY * 0.0005}) translateY(${scrollY * 0.1}px)`;
+            }
+        });
+
+        // 3. 3D TILT EFFEKT FÜR DIE ABOUT-KARTE (Mausbewegung)
+        const card = document.querySelector('.card-3d');
+        const cardInner = document.querySelector('.card-3d-inner');
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -10; // Max 10 Grad
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            cardInner.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            cardInner.style.transform = `rotateX(0) rotateY(0) scale(1)`;
+        });
+    </script>
+</body>
+</html>
